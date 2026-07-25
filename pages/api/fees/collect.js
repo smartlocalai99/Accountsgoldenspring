@@ -231,7 +231,7 @@ async function sendWhatsAppReceipt(body, receiptNo) {
 
   const amount = formatAmount(body.amount_paid);
   const parentName = cleanText(body.parent_name) || "Parent";
-  const message = `Dear ${parentName}, greetings from Vaksiddhi Public School (R), Manvi.
+  const message = `Dear ${parentName}, greetings from Golden Spring School.
 
 We have received the school fee payment of ₹${amount} for ${body.student_name}.
 
@@ -241,7 +241,7 @@ Payment Mode: ${body.payment_mode}
 Payment Date: ${body.payment_date}
 
 Thank you.
-Vaksiddhi Public School (R), Manvi`;
+Golden Spring School`;
 
   const formattedPhone = formatWhatsAppPhone(body.parent_mobile);
 

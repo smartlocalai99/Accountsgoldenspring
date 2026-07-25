@@ -3,10 +3,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Swal from "sweetalert2";
 
-const SCHOOL_NAME = "Vaksiddhi Public School (R), Manvi ";
-const SCHOOL_ADDRESS = "Manvi, Raichur, Karnataka, India";
-const SCHOOL_PHONE = "+91 9449484004";
-const DEFAULT_LOGO = "/logos.png";
+const SCHOOL_NAME = "Golden Spring School";
+const SCHOOL_ADDRESS = "[School Address Placeholder]";
+const SCHOOL_PHONE = "+91 89194 73332";
+const DEFAULT_LOGO = "/logos_gss.png";
 
 function calculateAge(dateOfBirth) {
   if (!dateOfBirth) return "";
@@ -58,7 +58,14 @@ export default function AdmissionForm({ embedded = false }) {
   const discountPercent = toNumber(form.discount);
   const discountAmount = Math.round((feesAmount * discountPercent) / 100);
   const netSchoolFeeAmount = Math.max(feesAmount - discountAmount, 0);
-  const finalFeeAmount = netSchoolFeeAmount + hostelFeeAmount;
+
+  const admissionFeeAmount = schoolSettings?.admission_fee !== undefined ? toNumber(schoolSettings.admission_fee) : 2000;
+  const examinationFeeAmount = schoolSettings?.examination_fee !== undefined ? toNumber(schoolSettings.examination_fee) : 1500;
+  const requiresTransport = form.requires_transport === "Yes";
+  const transportDistance = requiresTransport ? toNumber(form.transport_distance) : 0;
+  const transportFeeAmount = requiresTransport ? (transportDistance <= 3 ? 5000 : 5000 + Math.ceil(transportDistance - 3) * 1000) : 0;
+
+  const finalFeeAmount = netSchoolFeeAmount + hostelFeeAmount + admissionFeeAmount + examinationFeeAmount + transportFeeAmount;
   const isDiscountInvalid = discountPercent > 100;
 
   const letterhead = useMemo(
@@ -432,6 +439,10 @@ export default function AdmissionForm({ embedded = false }) {
       hostel_fee: hostelFeeAmount,
       discount: discountPercent,
       final_fee: finalFeeAmount,
+      admission_fee: admissionFeeAmount,
+      examination_fee: examinationFeeAmount,
+      transport_fee: transportFeeAmount,
+      transport_distance: transportDistance,
     };
 
     try {
@@ -522,7 +533,7 @@ export default function AdmissionForm({ embedded = false }) {
           }
         >
           <h1 className="text-center text-2xl font-bold">
-            Vaksiddhi Admission Form 2026 - 2027
+            Golden Spring School Admission Form
           </h1>
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -639,10 +650,33 @@ export default function AdmissionForm({ embedded = false }) {
                 name="student_type"
                 onChange={handleChange}
                 value={form.student_type || "Day Scholar"}
+                disabled
               >
                 <option value="Day Scholar">Day Scholar</option>
-                <option value="Hosteller">Hosteller</option>
               </Select>
+
+              <Select
+                label="Requires Transport"
+                name="requires_transport"
+                onChange={handleChange}
+                value={form.requires_transport || "No"}
+              >
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </Select>
+
+              {form.requires_transport === "Yes" ? (
+                <Input
+                  label="Transport Distance (KM)"
+                  type="number"
+                  name="transport_distance"
+                  min="0"
+                  step="0.1"
+                  onChange={handleChange}
+                  value={form.transport_distance || ""}
+                  required
+                />
+              ) : null}
 
               <Input
                 label="Previous School"
@@ -752,6 +786,29 @@ export default function AdmissionForm({ embedded = false }) {
                     <p className="text-sky-700">Hostel Fee</p>
                     <p className="mt-1 font-black text-sky-800">
                       {formatCurrency(hostelFeeAmount)}
+                    </p>
+                  </div>
+                ) : null}
+
+                <div className="rounded-lg bg-white p-3">
+                  <p className="text-slate-500">Admission Fee</p>
+                  <p className="mt-1 font-bold text-slate-900">
+                    {formatCurrency(admissionFeeAmount)}
+                  </p>
+                </div>
+
+                <div className="rounded-lg bg-white p-3">
+                  <p className="text-slate-500">Examination Fee</p>
+                  <p className="mt-1 font-bold text-slate-900">
+                    {formatCurrency(examinationFeeAmount)}
+                  </p>
+                </div>
+
+                {requiresTransport ? (
+                  <div className="rounded-lg bg-amber-50 p-3">
+                    <p className="text-amber-700">Transport Fee ({transportDistance} KM)</p>
+                    <p className="mt-1 font-black text-amber-800">
+                      {formatCurrency(transportFeeAmount)}
                     </p>
                   </div>
                 ) : null}
@@ -1056,7 +1113,7 @@ function ReceiptCopy({
 
   const registrationNo =
     isSaved && data?.id
-      ? `VPS-${String(data.id).padStart(5, "0")}`
+      ? `GSS-${String(data.id).padStart(5, "0")}`
       : "Will generate after submit";
 
   const schoolTotalFee = Number(data?.fees || 0);
@@ -1066,6 +1123,10 @@ function ReceiptCopy({
   const schoolDiscount = Number(data?.discount || 0);
   const schoolDiscountAmount = Math.round((schoolTotalFee * schoolDiscount) / 100);
   const netSchoolFee = Math.max(schoolTotalFee - schoolDiscountAmount, 0);
+  const admissionFee = Number(data?.admission_fee || 0);
+  const examinationFee = Number(data?.examination_fee || 0);
+  const transportFee = Number(data?.transport_fee || 0);
+  const transportDistance = Number(data?.transport_distance || 0);
   const schoolFinalFee = Number(data?.final_fee || 0);
   const letterhead = data?.letterhead || {};
   const logo = letterhead.logo || DEFAULT_LOGO;
@@ -1145,6 +1206,21 @@ function ReceiptCopy({
           {schoolDiscount}% (-₹{formatAmountPlain(schoolDiscountAmount)}) | Net
           School Fee: ₹{formatAmountPlain(netSchoolFee)}
         </p>
+        {admissionFee > 0 ? (
+          <p className="mt-1 text-[10px]">
+            Admission Fee: ₹{formatAmountPlain(admissionFee)}
+          </p>
+        ) : null}
+        {examinationFee > 0 ? (
+          <p className="mt-1 text-[10px]">
+            Examination/Misc Fee: ₹{formatAmountPlain(examinationFee)}
+          </p>
+        ) : null}
+        {transportFee > 0 ? (
+          <p className="mt-1 text-[10px]">
+            Transport Fee ({transportDistance} KM): ₹{formatAmountPlain(transportFee)}
+          </p>
+        ) : null}
         {hostelFee > 0 ? (
           <p className="mt-1 text-[10px]">
             Hostel Fee: 1st Term ₹{formatAmountPlain(hostelFirstTermFee)} + 2nd

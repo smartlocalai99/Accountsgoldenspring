@@ -26,7 +26,7 @@ export default function App({ Component, pageProps }) {
     if (router.pathname === "/approvals") return "Approvals";
     if (router.pathname === "/user-management") return "User Management";
     if (router.pathname === "/school-profile") return "School Profile";
-    return "Quantum Admissions";
+    return "Golden Spring School";
   }, [router.pathname]);
 
   async function handleLogout() {

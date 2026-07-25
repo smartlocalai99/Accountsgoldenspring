@@ -187,11 +187,9 @@ export default function Admissions() {
             </label>
           </div>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:grid-cols-1">
             {[
               ["Total admissions", summary.total],
-              ["Day scholars", summary.dayScholars],
-              ["Hostellers", summary.hostellers],
             ].map(([label, value]) => (
               <div key={label} className="rounded-2xl bg-slate-50 p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">{label}</p>

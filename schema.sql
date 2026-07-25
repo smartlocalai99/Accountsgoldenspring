@@ -178,7 +178,11 @@ CREATE TABLE public."admissions" (
     "pen_number" character varying(50),
     "caste" character varying(100),
     "student_type" character varying(30) DEFAULT 'Day Scholar'::character varying NOT NULL,
-    "hostel_fee" numeric(12,2) DEFAULT 0 NOT NULL
+    "hostel_fee" numeric(12,2) DEFAULT 0 NOT NULL,
+    "admission_fee" numeric(12,2) DEFAULT 0,
+    "examination_fee" numeric(12,2) DEFAULT 0,
+    "transport_fee" numeric(12,2) DEFAULT 0,
+    "transport_distance" numeric(5,2) DEFAULT 0
 );
 
 CREATE TABLE public."assets" (
@@ -313,7 +317,9 @@ CREATE TABLE public."school_settings" (
     "school_address" text,
     "letterhead_logo" text,
     "letterhead_school_name" character varying(200),
-    "letterhead_address" text
+    "letterhead_address" text,
+    "admission_fee" numeric(12,2) DEFAULT 2000,
+    "examination_fee" numeric(12,2) DEFAULT 1500
 );
 
 CREATE TABLE public."staff" (
@@ -374,7 +380,11 @@ CREATE TABLE public."students" (
     "sts_no" character varying(50),
     "pen_number" character varying(50),
     "caste" character varying(100),
-    "student_type" character varying(30) DEFAULT 'Day Scholar'::character varying NOT NULL
+    "student_type" character varying(30) DEFAULT 'Day Scholar'::character varying NOT NULL,
+    "admission_fee" numeric(12,2) DEFAULT 0,
+    "examination_fee" numeric(12,2) DEFAULT 0,
+    "transport_fee" numeric(12,2) DEFAULT 0,
+    "transport_distance" numeric(5,2) DEFAULT 0
 );
 
 CREATE TABLE public."whatsapp_config" (

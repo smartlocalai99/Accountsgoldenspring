@@ -25,7 +25,9 @@ async function ensureSchoolSettingsColumns() {
         ADD COLUMN IF NOT EXISTS school_address TEXT,
         ADD COLUMN IF NOT EXISTS letterhead_logo TEXT,
         ADD COLUMN IF NOT EXISTS letterhead_school_name VARCHAR(200),
-        ADD COLUMN IF NOT EXISTS letterhead_address TEXT
+        ADD COLUMN IF NOT EXISTS letterhead_address TEXT,
+        ADD COLUMN IF NOT EXISTS admission_fee NUMERIC(12, 2) DEFAULT 2000,
+        ADD COLUMN IF NOT EXISTS examination_fee NUMERIC(12, 2) DEFAULT 1500
     `,
     []
   );
@@ -58,6 +60,8 @@ function mapRow(row) {
     ifsc_code: row.ifsc_code || "",
     upi_id: row.upi_id || "",
     qr_code_image: row.qr_code_image || "",
+    admission_fee: row.admission_fee ?? 2000,
+    examination_fee: row.examination_fee ?? 1500,
   };
 }
 
@@ -104,6 +108,8 @@ export default async function handler(req, res) {
         normalizeValue(body.ifsc_code),
         normalizeValue(body.upi_id),
         normalizeValue(body.qr_code_image),
+        toIntegerOrNull(body.admission_fee),
+        toIntegerOrNull(body.examination_fee),
       ];
 
       let result;
@@ -133,8 +139,10 @@ export default async function handler(req, res) {
               ifsc_code = $18,
               upi_id = $19,
               qr_code_image = $20,
+              admission_fee = $21,
+              examination_fee = $22,
               updated_at = NOW()
-            WHERE id = $21
+            WHERE id = $23
             RETURNING *
           `,
           [...values, currentId]
@@ -163,12 +171,14 @@ export default async function handler(req, res) {
               ifsc_code,
               upi_id,
               qr_code_image,
+              admission_fee,
+              examination_fee,
               created_at,
               updated_at
             ) VALUES (
               $1, $2, $3, $4, $5, $6, $7, $8,
               $9, $10, $11, $12, $13, $14, $15, $16,
-              $17, $18, $19, $20, NOW(), NOW()
+              $17, $18, $19, $20, $21, $22, NOW(), NOW()
             )
             RETURNING *
           `,

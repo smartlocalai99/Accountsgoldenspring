@@ -42,7 +42,7 @@ async function sendWhatsAppAdmission(admission) {
 
   const parentName = admission.father_name || admission.mother_name || "Parent";
   const studentName = admission.student_name;
-  const admissionNo = `VPS-${String(admission.id).padStart(5, "0")}`;
+  const admissionNo = `GSS-${String(admission.id).padStart(5, "0")}`;
   const className = admission.class_applying_for || "-";
 
   const formatINR = (val) => Number(val || 0).toLocaleString("en-IN");
@@ -56,7 +56,7 @@ async function sendWhatsAppAdmission(admission) {
   const hostelFeeLine =
     isHosteller && hostelFeeAmount > 0 ? `Hostel Fee: ₹${hostelFee}\n` : "";
 
-  const message = `Dear ${parentName}, greetings from Vaksiddhi Public School (R), Manvi.
+  const message = `Dear ${parentName}, greetings from Golden Spring School.
 
 We are pleased to inform you that the admission application for ${studentName} has been submitted successfully.
 
@@ -68,7 +68,7 @@ ${hostelFeeLine}Student Type: ${admission.student_type || "Day Scholar"}
 Final Payable Fee: ₹${finalFee}
 
 Thank you.
-Vaksiddhi Public School (R), Manvi`;
+Golden Spring School`;
 
   const response = await fetch(`${workerUrl}/api/messages/send-test`, {
     method: "POST",
@@ -103,7 +103,11 @@ async function ensureAdmissionColumns(client) {
       ADD COLUMN IF NOT EXISTS pen_number VARCHAR(50),
       ADD COLUMN IF NOT EXISTS caste VARCHAR(100),
       ADD COLUMN IF NOT EXISTS student_type VARCHAR(30) NOT NULL DEFAULT 'Day Scholar',
-      ADD COLUMN IF NOT EXISTS hostel_fee NUMERIC(12, 2) NOT NULL DEFAULT 0
+      ADD COLUMN IF NOT EXISTS hostel_fee NUMERIC(12, 2) NOT NULL DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS admission_fee NUMERIC(12, 2) DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS examination_fee NUMERIC(12, 2) DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS transport_fee NUMERIC(12, 2) DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS transport_distance NUMERIC(5, 2) DEFAULT 0
   `);
 
   await client.query(`
@@ -111,7 +115,11 @@ async function ensureAdmissionColumns(client) {
       ADD COLUMN IF NOT EXISTS sts_no VARCHAR(50),
       ADD COLUMN IF NOT EXISTS pen_number VARCHAR(50),
       ADD COLUMN IF NOT EXISTS caste VARCHAR(100),
-      ADD COLUMN IF NOT EXISTS student_type VARCHAR(30) NOT NULL DEFAULT 'Day Scholar'
+      ADD COLUMN IF NOT EXISTS student_type VARCHAR(30) NOT NULL DEFAULT 'Day Scholar',
+      ADD COLUMN IF NOT EXISTS admission_fee NUMERIC(12, 2) DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS examination_fee NUMERIC(12, 2) DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS transport_fee NUMERIC(12, 2) DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS transport_distance NUMERIC(5, 2) DEFAULT 0
   `);
 }
 
@@ -164,7 +172,11 @@ export default async function handler(req, res) {
           parent_id,
           fees,
           discount,
-          final_fee
+          final_fee,
+          admission_fee,
+          examination_fee,
+          transport_fee,
+          transport_distance
         FROM public.admissions
         ORDER BY created_at DESC, id DESC
         `
@@ -196,10 +208,14 @@ export default async function handler(req, res) {
     const fees = cleanNumber(body.fees);
     const hostelFee = cleanNumber(body.hostel_fee);
     const discount = cleanNumber(body.discount);
+    const admissionFee = cleanNumber(body.admission_fee);
+    const examinationFee = cleanNumber(body.examination_fee);
+    const transportFee = cleanNumber(body.transport_fee);
+    const transportDistance = cleanNumber(body.transport_distance);
 
     // discount is percentage
     const discountAmount = Math.round((fees * discount) / 100);
-    const finalFee = Math.max(fees - discountAmount, 0) + hostelFee;
+    const finalFee = Math.max(fees - discountAmount, 0) + hostelFee + admissionFee + examinationFee + transportFee;
 
     const client = await pool.connect();
     let clientReleased = false;
@@ -275,7 +291,11 @@ export default async function handler(req, res) {
             city,
             village,
             pin_code,
-            emergency_contact
+            emergency_contact,
+            admission_fee,
+            examination_fee,
+            transport_fee,
+            transport_distance
           ) VALUES (
             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
 
@@ -291,7 +311,8 @@ export default async function handler(req, res) {
 
             $29, $30, $31, $32, $33,
 
-            $34, $35, $36, $37, $38, $39, $40
+            $34, $35, $36, $37, $38, $39, $40,
+            $41, $42, $43, $44
           )
           RETURNING *;
         `,
@@ -343,6 +364,10 @@ export default async function handler(req, res) {
           cleanValue(body.village),
           cleanValue(body.pin_code),
           cleanValue(body.emergency),
+          admissionFee,
+          examinationFee,
+          transportFee,
+          transportDistance
         ]
       );
 
@@ -364,8 +389,12 @@ export default async function handler(req, res) {
             caste,
             student_type,
             admission_id,
-            student_unique_id
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+            student_unique_id,
+            admission_fee,
+            examination_fee,
+            transport_fee,
+            transport_distance
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
           RETURNING id;
         `,
         [
@@ -383,6 +412,10 @@ export default async function handler(req, res) {
           cleanValue(body.student_type) || "Day Scholar",
           admission.id,
           `STU-${admission.id}`,
+          admissionFee,
+          examinationFee,
+          transportFee,
+          transportDistance
         ]
       );
 

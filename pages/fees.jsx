@@ -6,22 +6,12 @@ import { downloadExcel } from "@/lib/exportToExcel";
 
 export const getServerSideProps = withAuthPage({ path: "/fees" });
 
-const SCHOOL_NAME = "Vaksiddhi Public School (R), Manvi";
-const SCHOOL_ADDRESS = "Manvi, Raichur, Karnataka, India";
-const SCHOOL_PHONE = "+91 9449484004";
-const DEFAULT_LOGO = "/logos.png";
-const FIXED_FEE_COMPONENTS = [
-  { label: "Admission Fee", amount: 10 },
-  { label: "Kreeda Nidhi", amount: 5 },
-  { label: "Kreeda Sulka", amount: 15 },
-  { label: "Medical Fee", amount: 3 },
-  { label: "Library Fee", amount: 5 },
-  { label: "Scouts & Guides Fee", amount: 10 },
-];
-const FIXED_FEE_TOTAL = FIXED_FEE_COMPONENTS.reduce(
-  (total, item) => total + item.amount,
-  0
-);
+const SCHOOL_NAME = "Golden Spring School";
+const SCHOOL_ADDRESS = "[School Address Placeholder]";
+const SCHOOL_PHONE = "+91 89194 73332";
+const DEFAULT_LOGO = "/logos_gss.png";
+const FIXED_FEE_COMPONENTS = [];
+const FIXED_FEE_TOTAL = 0;
 
 function formatCurrency(value) {
   return new Intl.NumberFormat("en-IN", {
@@ -44,11 +34,25 @@ function formatFeeComponentAmount(value) {
   }).format(Number(value) || 0);
 }
 
-function buildFeeAllocation(totalFee, paidBefore, amountCollected) {
+function buildFeeAllocation(totalFee, paidBefore, amountCollected, studentRecord) {
   let remainingPaidBefore = Math.max(Number(paidBefore) || 0, 0);
   let remainingCurrentPayment = Math.max(Number(amountCollected) || 0, 0);
 
-  const fixedComponents = FIXED_FEE_COMPONENTS.map((component) => {
+  const components = [];
+  if (studentRecord?.admission_fee > 0) {
+    components.push({ label: "Admission Fee", amount: Number(studentRecord.admission_fee) });
+  }
+  if (studentRecord?.examination_fee > 0) {
+    components.push({ label: "Examination Fee", amount: Number(studentRecord.examination_fee) });
+  }
+  if (studentRecord?.transport_fee > 0) {
+    components.push({ label: "Transport Fee", amount: Number(studentRecord.transport_fee) });
+  }
+  if (studentRecord?.hostel_fee > 0) {
+    components.push({ label: "Hostel Fee", amount: Number(studentRecord.hostel_fee) });
+  }
+
+  const fixedComponents = components.map((component) => {
     const paidEarlier = Math.min(remainingPaidBefore, component.amount);
     remainingPaidBefore -= paidEarlier;
 
@@ -64,7 +68,8 @@ function buildFeeAllocation(totalFee, paidBefore, amountCollected) {
     };
   });
 
-  const tuitionFee = Math.max((Number(totalFee) || 0) - FIXED_FEE_TOTAL, 0);
+  const fixedTotal = components.reduce((sum, item) => sum + item.amount, 0);
+  const tuitionFee = Math.max((Number(totalFee) || 0) - fixedTotal, 0);
   const tuitionPaidEarlier = Math.min(remainingPaidBefore, tuitionFee);
   const tuitionPaidNow = Math.min(
     remainingCurrentPayment,
@@ -631,7 +636,7 @@ export default function FeesPage({ user }) {
 
   function buildWhatsAppMessage(item) {
     const parentName = item.father_name || "Parent";
-    return `Dear ${parentName}, greetings from Vaksiddhi Public School (R), Manvi.\n\nThis is a school fee reminder for ${item.student_name || "your child"}.\nClass: ${getClassName(item) || "-"}\nTotal Fee: ${formatCurrency(item.total_fee)}\nPaid: ${formatCurrency(item.paid_amount)}\nBalance: ${formatCurrency(item.balance_amount)}\n\nPlease clear the pending balance at the earliest.\nThank you.`;
+    return `Dear ${parentName}, greetings from Golden Spring School.\n\nThis is a school fee reminder for ${item.student_name || "your child"}.\nClass: ${getClassName(item) || "-"}\nTotal Fee: ${formatCurrency(item.total_fee)}\nPaid: ${formatCurrency(item.paid_amount)}\nBalance: ${formatCurrency(item.balance_amount)}\n\nPlease clear the pending balance at the earliest.\nThank you.`;
   }
 
   function openWhatsApp(item) {
@@ -2175,7 +2180,8 @@ function FeeReceiptCopy({ data, isSaved, copyLabel }) {
   const feeAllocation = buildFeeAllocation(
     totalFee,
     paidBefore,
-    amountCollected
+    amountCollected,
+    data
   );
 
   return (

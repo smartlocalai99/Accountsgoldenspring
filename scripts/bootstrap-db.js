@@ -82,6 +82,10 @@ async function main() {
         fees NUMERIC(12, 2) DEFAULT 0,
         discount NUMERIC(8, 2) DEFAULT 0,
         final_fee NUMERIC(12, 2) DEFAULT 0,
+        admission_fee NUMERIC(12, 2) DEFAULT 0,
+        examination_fee NUMERIC(12, 2) DEFAULT 0,
+        transport_fee NUMERIC(12, 2) DEFAULT 0,
+        transport_distance NUMERIC(5, 2) DEFAULT 0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
@@ -104,6 +108,10 @@ async function main() {
         student_type VARCHAR(30) NOT NULL DEFAULT 'Day Scholar',
         admission_id INTEGER REFERENCES public.admissions(id) ON DELETE SET NULL,
         student_unique_id VARCHAR(50) UNIQUE,
+        admission_fee NUMERIC(12, 2) DEFAULT 0,
+        examination_fee NUMERIC(12, 2) DEFAULT 0,
+        transport_fee NUMERIC(12, 2) DEFAULT 0,
+        transport_distance NUMERIC(5, 2) DEFAULT 0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `);
@@ -281,6 +289,8 @@ async function main() {
         ifsc_code VARCHAR(30),
         upi_id VARCHAR(150),
         qr_code_image TEXT,
+        admission_fee NUMERIC(12, 2) DEFAULT 2000,
+        examination_fee NUMERIC(12, 2) DEFAULT 1500,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
@@ -328,18 +338,32 @@ async function main() {
       )
     `);
 
+    await client.query("TRUNCATE TABLE public.fee_payments CASCADE");
+    await client.query("TRUNCATE TABLE public.students CASCADE");
+    await client.query("TRUNCATE TABLE public.admissions CASCADE");
+    await client.query("TRUNCATE TABLE public.parents CASCADE");
+    await client.query("TRUNCATE TABLE public.payroll CASCADE");
+    await client.query("TRUNCATE TABLE public.expenses CASCADE");
+    await client.query("TRUNCATE TABLE public.ledger_change_requests CASCADE");
+    await client.query("TRUNCATE TABLE public.assets CASCADE");
+    await client.query("TRUNCATE TABLE public.staff CASCADE");
+    await client.query("TRUNCATE TABLE public.\"Login_accounts\" CASCADE");
+    await client.query("TRUNCATE TABLE public.fee_structure CASCADE");
+
     const defaultFees = [
-      ["Baby", 15000],
-      ["L.K.G.", 16000],
-      ["U.K.G.", 17000],
-      ["1st Std", 18000],
-      ["2nd Std", 19000],
-      ["3rd Std", 20000],
-      ["4th Std", 21000],
-      ["5th Std", 22000],
-      ["6th Std", 23000],
-      ["7th Std", 24000],
-      ["8th Std", 25000],
+      ["Nursery", 9600],
+      ["LKG", 10800],
+      ["UKG", 12000],
+      ["Class 1", 13200],
+      ["Class 2", 14400],
+      ["Class 3", 15600],
+      ["Class 4", 16800],
+      ["Class 5", 18000],
+      ["Class 6", 19200],
+      ["Class 7", 20400],
+      ["Class 8", 21600],
+      ["Class 9", 22800],
+      ["Class 10", 24000],
     ];
 
     for (const [index, [className, schoolFee]] of defaultFees.entries()) {
@@ -368,17 +392,25 @@ async function main() {
           letterhead_logo,
           letterhead_school_name,
           letterhead_address,
+          academic_year,
+          admission_number_prefix,
+          admission_fee,
+          examination_fee,
           created_at,
           updated_at
         )
-        SELECT $1, $2, $3, $4, $4, $1, $2, NOW(), NOW()
+        SELECT $1, $2, $3, $4, $4, $1, $2, $5, $6, $7, $8, NOW(), NOW()
         WHERE NOT EXISTS (SELECT 1 FROM public.school_settings)
       `,
       [
-        "Vaksiddhi Public School (R), Manvi",
-        "Manvi, Raichur, Karnataka, India",
-        "+91 9449484004",
+        "Golden Spring School",
+        "[School Address Placeholder]",
+        "+91 89194 73332",
         "/logos.png",
+        "12 June to 30 April",
+        "GSS",
+        2000,
+        1500
       ]
     );
 
@@ -395,7 +427,7 @@ async function main() {
         ON public.fee_payments(payment_date)
     `);
 
-    const hashedPassword = await bcrypt.hash("admin123", 12);
+    const hashedAdminPassword = await bcrypt.hash("admin123", 12);
     await client.query(
       `
         INSERT INTO public."Login_accounts" (username, password, role)
@@ -403,12 +435,59 @@ async function main() {
         ON CONFLICT (username)
         DO UPDATE SET password = EXCLUDED.password, role = EXCLUDED.role
       `,
-      ["admin", hashedPassword, "SUPER_ADMIN"]
+      ["admin", hashedAdminPassword, "SUPER_ADMIN"]
     );
+
+    const hashedAccountantPassword = await bcrypt.hash("accountant123", 12);
+    await client.query(
+      `
+        INSERT INTO public."Login_accounts" (username, password, role)
+        VALUES ($1, $2, $3)
+        ON CONFLICT (username)
+        DO UPDATE SET password = EXCLUDED.password, role = EXCLUDED.role
+      `,
+      ["accountant", hashedAccountantPassword, "ACCOUNTANT"]
+    );
+
+    console.log("Seeding staff records...");
+    const staffList = [
+      ["Patan Soukath Ali Khan", "M.Sc., B.Ed., PGDCA", "S.A. - P.S.", 26],
+      ["Sarvani Sartaj Begum", "M.Sc., B.Ed.", "S.A. - Maths", 26],
+      ["Ande Mallikarjuna", "B.A., TTC", "S.A. - Telugu", 35],
+      ["Patan Abdullah Khan", "M.A. (English)", "S.A. - English", 7],
+      ["Pusapati Maheshwari", "Intermediate, D.Ed.", "S.G.T. - Telugu", 7],
+      ["Shaik Nahid", "B.Sc. (Biotech)", "S.G.T. - Maths / English", 7],
+      ["Shaik Annuaji", "Intermediate, TTC", "S.G.T. - Telugu", 3],
+      ["Derangula Anjalidevi", "B.Tech", "S.G.T. - Maths / EVS", 3],
+      ["Manneru Yadhavi", "B.Sc.", "Maths", 3],
+      ["Shaik Neehutar", "PPTTC", "English", 7]
+    ];
+
+    for (let i = 0; i < staffList.length; i++) {
+      const [name, qual, desig, exp] = staffList[i];
+      const staffCode = `STF-${String(i + 1).padStart(3, "0")}`;
+      await client.query(
+        `
+          INSERT INTO public.staff (
+            staff_code,
+            full_name,
+            designation,
+            qualification,
+            experience_years,
+            staff_type,
+            employment_type,
+            salary_type,
+            work_status
+          ) VALUES ($1, $2, $3, $4, $5, 'Teaching', 'Permanent', 'Monthly', 'Active')
+        `,
+        [staffCode, name, desig, qual, exp]
+      );
+    }
 
     await client.query("COMMIT");
     console.log("Database bootstrap complete");
     console.log("Admin login: admin / admin123");
+    console.log("Accountant login: accountant / accountant123");
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;

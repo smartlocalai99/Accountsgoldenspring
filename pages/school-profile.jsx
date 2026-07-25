@@ -4,19 +4,19 @@ import { withAuthPage } from "@/lib/withAuthPage";
 export const getServerSideProps = withAuthPage({ path: "/school-profile" });
 
 const initialForm = {
-  school_name: "Vaksiddhi Public School (R), Manvi",
+  school_name: "Golden Spring School",
   school_code: "",
-  school_address: "Manvi, Raichur, Karnataka, India",
-  established_year: "",
-  academic_year: "",
+  school_address: "[School Address Placeholder]",
+  established_year: "2026",
+  academic_year: "12 June to 30 April",
   principal_name: "",
-  contact_number: "+91 9449484004",
+  contact_number: "+91 89194 73332",
   email: "",
-  school_logo: "/logos.png",
-  letterhead_logo: "/logos.png",
-  letterhead_school_name: "Vaksiddhi Public School (R), Manvi",
-  letterhead_address: "Manvi, Raichur, Karnataka, India",
-  admission_number_prefix: "",
+  school_logo: "/logos_gss.png",
+  letterhead_logo: "/logos_gss.png",
+  letterhead_school_name: "Golden Spring School",
+  letterhead_address: "[School Address Placeholder]",
+  admission_number_prefix: "GSS",
   account_name: "",
   bank_name: "",
   branch_name: "",
@@ -24,9 +24,11 @@ const initialForm = {
   ifsc_code: "",
   upi_id: "",
   qr_code_image: "",
+  admission_fee: 2000,
+  examination_fee: 1500,
 };
 
-const DEFAULT_LOGO = "/logos.png";
+const DEFAULT_LOGO = "/logos_gss.png";
 
 export default function SchoolProfilePage() {
   const [form, setForm] = useState(initialForm);
@@ -228,6 +230,8 @@ async function handleFileChange(event, fieldName) {
             <Field label="Contact Number" name="contact_number" value={form.contact_number} onChange={handleChange} />
             <Field label="Email" name="email" value={form.email} onChange={handleChange} />
             <Field label="Admission Number Prefix" name="admission_number_prefix" value={form.admission_number_prefix} onChange={handleChange} />
+            <Field label="Admission Fee" name="admission_fee" type="number" value={form.admission_fee} onChange={handleChange} />
+            <Field label="Examination / Misc Fee" name="examination_fee" type="number" value={form.examination_fee} onChange={handleChange} />
           </div>
 
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">

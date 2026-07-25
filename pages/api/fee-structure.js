@@ -1,17 +1,19 @@
 import { query } from "@/lib/db";
 
 const DEFAULT_ROWS = [
-  ["Baby", 15000],
-  ["L.K.G.", 16000],
-  ["U.K.G.", 17000],
-  ["1st Std", 18000],
-  ["2nd Std", 19000],
-  ["3rd Std", 20000],
-  ["4th Std", 21000],
-  ["5th Std", 22000],
-  ["6th Std", 23000],
-  ["7th Std", 24000],
-  ["8th Std", 25000],
+  ["Nursery", 9600],
+  ["LKG", 10800],
+  ["UKG", 10800],
+  ["Class 1", 13200],
+  ["Class 2", 13200],
+  ["Class 3", 14400],
+  ["Class 4", 14400],
+  ["Class 5", 15600],
+  ["Class 6", 15600],
+  ["Class 7", 16800],
+  ["Class 8", 16800],
+  ["Class 9", 18000],
+  ["Class 10", 24000],
 ];
 
 async function ensureFeeStructureTable() {
