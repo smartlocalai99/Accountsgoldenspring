@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
 import { getUserFromRequest } from "@/lib/auth";
-import Image from "next/image";
 const DEMO_WHATSAPP_CODE = "482916";
 
 const LOGIN_THEME = {
@@ -35,19 +34,7 @@ export async function getServerSideProps(context) {
   return { props: {} };
 }
 
-function PositivePrimeLogo() {
-  return (
-  <div className="relative h-42.5 w-57.5">
-      <Image
-        src="/accountslogo.png"
-        alt="SmartBooks AI Logo"
-        fill
-        priority
-        className="object-contain object-left"
-      />
-    </div>
-  );
-}function WhatsAppIcon({ className = "h-5 w-5" }) {
+function WhatsAppIcon({ className = "h-5 w-5" }) {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -391,9 +378,7 @@ export default function LoginPage() {
           className="relative hidden overflow-hidden lg:block"
           style={{ background: `linear-gradient(160deg, ${LOGIN_THEME.primary} 0%, #7774b9 48%, #5f5ea1 100%)` }}
         >
-          <div className="absolute left-5 top-8 z-20">
-            <PositivePrimeLogo />
-          </div>
+
 
           <div className="absolute -right-40 -top-24 h-120 w-120 rounded-full border-95 border-[#ffd6ff]"></div>
           <div className="absolute -right-15 top-30 h-44 w-44 rotate-45 bg-[#ffd6ff]"></div>
