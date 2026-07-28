@@ -261,7 +261,7 @@ export default function FeesPage({ user }) {
 
   const [loading, setLoading] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
-  const [autoNotify, setAutoNotify] = useState(true);
+  const [autoNotify, setAutoNotify] = useState(false);
   const [entryError, setEntryError] = useState("");
   const [savingFee, setSavingFee] = useState(false);
   const [admissionSearch, setAdmissionSearch] = useState("");
@@ -1258,16 +1258,6 @@ export default function FeesPage({ user }) {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <label className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={autoNotify}
-                  onChange={(e) => setAutoNotify(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-green-600 focus:ring-green-500"
-                />
-                Auto notify due parents
-              </label>
-
               <input
                 type="month"
                 value={month}
