@@ -1258,18 +1258,6 @@ export default function FeesPage({ user }) {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button
-                type="button"
-                onClick={connectWhatsAppBackend}
-                className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white transition ${whatsappConfig?.connected
-                    ? "bg-green-600 hover:bg-green-700"
-                    : "bg-slate-500 hover:bg-slate-600"
-                  }`}
-              >
-                <WhatsAppIcon />
-                {whatsappConfig?.connected ? "WhatsApp Connected" : "Connect WhatsApp"}
-              </button>
-
               <label className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
                 <input
                   type="checkbox"
